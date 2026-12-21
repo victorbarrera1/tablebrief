@@ -1,0 +1,46 @@
+name: ci
+
+# Runs only when started by hand (Actions > ci > Run workflow), to save GitHub Actions minutes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - run: ruff check . && ruff format --check .
+        if: matrix.python == '3.13'
+
+  example:
+    name: sales example
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install .
+      - name: The example answer has two wrong numbers, so the exit code is 1
+        working-directory: examples/sales
+        run: |
+          set +e
+          tablebrief check orders.csv answer.md
+          code=$?
+          test "$code" -eq 1 || { echo "expected exit 1, got $code"; exit 1; }
+      - name: A right number passes
+        working-directory: examples/sales
+        run: echo "Total revenue was \$74,182.55." | tablebrief check orders.csv -
