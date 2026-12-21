@@ -144,7 +144,7 @@ def _infer(column: Column, rows: int) -> None:
         elif column.kind == "text":
             if (unique == present and present > 20) or (id_like and unique > 20):
                 column.kind = "id"
-            elif unique <= max(12, min(50, present * 0.05)) or unique <= 3:
+            elif unique <= 3 or (unique <= present * 0.5 and unique <= max(12, min(50, present * 0.05))):
                 column.kind = "category"
 
 
