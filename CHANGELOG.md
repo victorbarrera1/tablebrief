@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
 ### Added
 
 - `tablebrief brief`: a compact profile of a CSV or Excel file with column types, summaries, totals by group and sample rows, computed from every row.
