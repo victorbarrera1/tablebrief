@@ -84,9 +84,9 @@ def claims(answer: str) -> list[Claim]:
                 value = -value
             unit = (m.group("unit") or "").lower()
             after = sentence[m.end() : m.end() + 3]
-            before = sentence[max(0, m.start() - 1) : m.start()]
-            if re.match(r"\s*[/:-]\d", after) or before in ("/", ":") or re.match(r"[/-]\d", after):
-                continue  # dates and times
+            before = sentence[: m.start("num")]
+            if re.match(r"\s*[/:-]\d", after) or re.search(r"\d[/:-]$", before):
+                continue  # dates and times like 03/05 or 10:30
             if not unit and not m.group("cur") and 1900 <= value <= 2100 and decimals == 0:
                 continue  # years
             scale = 1.0
