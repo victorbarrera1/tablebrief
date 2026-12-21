@@ -42,7 +42,7 @@ def describe(column: Column, rows: int, top: int = 6) -> str:
     if column.kind == "number":
         s = numeric_stats(column)
         if not s:
-            return f"number, all empty"
+            return "number, all empty"
         return (
             f"number{gap}: sum {fmt(s['sum'])}, mean {fmt(s['mean'])}, median {fmt(s['median'])}, "
             f"min {fmt(s['min'])}, max {fmt(s['max'])}"
@@ -59,8 +59,10 @@ def describe(column: Column, rows: int, top: int = 6) -> str:
         return f"{len(counts)} {noun}{gap}: {parts}{more}"
     if column.kind == "id":
         dupes = len(present) - len(counts)
-        return f"identifier{gap}, {len(counts):,} distinct" + (f" ({dupes:,} repeated)" if dupes else "") + (
-            f", e.g. {', '.join(map(str, list(counts)[:3]))}" if counts else ""
+        return (
+            f"identifier{gap}, {len(counts):,} distinct"
+            + (f" ({dupes:,} repeated)" if dupes else "")
+            + (f", e.g. {', '.join(map(str, list(counts)[:3]))}" if counts else "")
         )
     avg = statistics.fmean(len(str(v)) for v in present) if present else 0
     examples = ", ".join(f'"{str(v)[:40]}"' for v in list(counts)[:3])
@@ -89,13 +91,15 @@ def main_numbers(table: Table) -> list[Column]:
 def group_totals(table: Table, limit_groups: int = 8) -> list[tuple[str, str, list[tuple[str, float, int]]]]:
     """Sum of each main number column by each small category column."""
     numbers = main_numbers(table)
-    categories = [c for c in table.columns if c.kind in ("category", "bool") and 2 <= len(set(c.present)) <= 15]
+    categories = [
+        c for c in table.columns if c.kind in ("category", "bool") and 2 <= len(set(c.present)) <= 15
+    ]
     out = []
     for cat in categories[:4]:
         for num in numbers[:3]:
             sums: dict[str, float] = {}
             counts: Counter[str] = Counter()
-            for key, value in zip(cat.values, num.values):
+            for key, value in zip(cat.values, num.values, strict=True):
                 if key is None or value is None:
                     continue
                 sums[key] = sums.get(key, 0.0) + value

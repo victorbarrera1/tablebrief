@@ -22,7 +22,10 @@ def verdicts(answer):
 
 def test_claims_skip_list_markers_years_and_dates():
     found = claims("1. In 2024 sales were $14,000 on 03/05.\n2. Margin was 12.5%.")
-    assert [(c.raw, c.value, c.percent) for c in found] == [("$14,000", 14000.0, False), ("12.5%", 12.5, True)]
+    assert [(c.raw, c.value, c.percent) for c in found] == [
+        ("$14,000", 14000.0, False),
+        ("12.5%", 12.5, True),
+    ]
 
 
 def test_units_and_negative():
@@ -56,7 +59,11 @@ def test_average_rate_said_as_percent():
 
 
 def test_bool_column_by_name():
-    assert verdicts("Members bought $11,400 in total.")[0] == ("$11,400", VERIFIED, "sum of Sales where Member = Yes")
+    assert verdicts("Members bought $11,400 in total.")[0] == (
+        "$11,400",
+        VERIFIED,
+        "sum of Sales where Member = Yes",
+    )
 
 
 def test_count_of_rows():

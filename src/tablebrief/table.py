@@ -9,7 +9,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
-NUMBER = re.compile(r"^\s*\(?[-+−]?\s*[$€£¥]?\s*[-+−]?\d[\d.,' ]*\)?\s*(%|[kKmM]|mm|MM)?\s*(USD|CLP|EUR|UF)?\s*$")
+NUMBER = re.compile(
+    r"^\s*\(?[-+−]?\s*[$€£¥]?\s*[-+−]?\d[\d.,' ]*\)?\s*(%|[kKmM]|mm|MM)?\s*(USD|CLP|EUR|UF)?\s*$"
+)
 DATE_PATTERNS = [
     (re.compile(r"^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?"), "%Y-%m-%d"),
     (re.compile(r"^\d{1,2}/\d{1,2}/\d{4}$"), "dmy/"),
@@ -111,13 +113,17 @@ def _infer(column: Column, rows: int) -> None:
         column.values = [float(v) if isinstance(v, (int, float)) else None for v in raw]
     elif all(isinstance(v, (date, datetime)) for v in filled):
         column.kind = "date"
-        column.values = [v.date() if isinstance(v, datetime) else (v if isinstance(v, date) else None) for v in raw]
+        column.values = [
+            v.date() if isinstance(v, datetime) else (v if isinstance(v, date) else None) for v in raw
+        ]
     else:
         text = [str(v).strip() for v in raw]
         sample = [t for t in text if t.lower() not in MISSING]
         mark = _decimal_mark(sample[:500])
         numbers = [parse_number(t, mark) for t in text]
-        parsed = sum(1 for n, t in zip(numbers, text) if n is not None and t.lower() not in MISSING)
+        parsed = sum(
+            1 for n, t in zip(numbers, text, strict=True) if n is not None and t.lower() not in MISSING
+        )
         if parsed >= 0.95 * len(sample):
             column.kind, column.values = "number", numbers
         else:
@@ -129,16 +135,28 @@ def _infer(column: Column, rows: int) -> None:
                 column.kind, column.values = "date", dates
             else:
                 lowered = {t.lower() for t in sample}
-                if lowered <= {"true", "false", "yes", "no", "si", "sí", "y", "n", "0", "1"} and len(lowered) <= 2:
+                if (
+                    lowered <= {"true", "false", "yes", "no", "si", "sí", "y", "n", "0", "1"}
+                    and len(lowered) <= 2
+                ):
                     column.kind = "bool"
                 column.values = [t if t.lower() not in MISSING else None for t in text]
     if column.kind in ("text", "number"):
         unique = len(set(v for v in column.values if v is not None))
         present = sum(1 for v in column.values if v is not None)
         name = column.name.lower()
-        id_like = re.search(r"(^|[^a-z])(id|code|codigo|código|sku|rut|zip|postal|phone|telefono)([^a-z]|$)", name)
-        if column.kind == "number" and (id_like or (unique == present and present > 20 and all(
-            float(v).is_integer() for v in column.present[:200]) and re.search(r"(id|num|no\.?$|#)", name))):
+        id_like = re.search(
+            r"(^|[^a-z])(id|code|codigo|código|sku|rut|zip|postal|phone|telefono)([^a-z]|$)", name
+        )
+        if column.kind == "number" and (
+            id_like
+            or (
+                unique == present
+                and present > 20
+                and all(float(v).is_integer() for v in column.present[:200])
+                and re.search(r"(id|num|no\.?$|#)", name)
+            )
+        ):
             column.kind = "id"
             column.values = [None if v is None else str(int(v)) for v in column.values]
         elif column.kind == "text":
@@ -174,7 +192,10 @@ def from_rows(rows: list[list], name: str = "table", header: bool | None = None)
     rows = [list(r) + [None] * (width - len(r)) for r in rows]
     has_header = _looks_like_header(rows[0], rows[1] if len(rows) > 1 else None) if header is None else header
     if has_header:
-        names = [str(v).strip() if v is not None and str(v).strip() else f"column_{i + 1}" for i, v in enumerate(rows[0])]
+        names = [
+            str(v).strip() if v is not None and str(v).strip() else f"column_{i + 1}"
+            for i, v in enumerate(rows[0])
+        ]
         body = rows[1:]
     else:
         names = [f"column_{i + 1}" for i in range(width)]

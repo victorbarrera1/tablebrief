@@ -33,7 +33,10 @@ def test_brief_has_columns_totals_and_samples():
     assert text.startswith("# Table: sales.csv\n\n12 rows × 4 columns.")
     assert "- **Sales**: number: sum 4,200, mean 350, median 175.25, min 49.50, max 1,000" in text
     assert "- **Region**: 3 values: North (6), South (3), East (3)" in text
-    assert "- **Sales** by **Region**: East: 3,000 (3 rows); South: 751.50 (3 rows); North: 448.50 (6 rows)" in text
+    assert (
+        "- **Sales** by **Region**: East: 3,000 (3 rows); South: 751.50 (3 rows); North: 448.50 (6 rows)"
+        in text
+    )
     assert "## Sample rows (3 of 12)" in text
     assert len(text) < 2000
 
