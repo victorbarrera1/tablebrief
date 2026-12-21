@@ -327,6 +327,15 @@ def check_claim(claim: Claim, table: Table) -> Result:
     if (ops or named) and (named or ops == ["count"]) and tried:
         label, actual = tried[0]
         return Result(claim, WRONG, label, actual, [f"{lbl} = {fmt(a)}" for lbl, a in tried[:3]])
+    # 4. a group is named but no column: compare with the main amount of that group
+    if filters and not claim.percent:
+        from tablebrief.profile import main_numbers
+
+        main = main_numbers(table)
+        if main:
+            actual = _compute("sum", main[0], rows, table, filters)
+            if actual and 0.5 <= claim.value / actual <= 2:
+                return Result(claim, WRONG, _describe("sum", main[0], filters), actual)
     return Result(claim, UNVERIFIED, candidates=[f"{lbl} = {fmt(a)}" for lbl, a in tried[:3]])
 
 
