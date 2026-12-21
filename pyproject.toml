@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tablebrief"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Paste a short profile of a CSV or Excel file into a chatbot instead of the whole file, then check the numbers it answers against the data."
 readme = "README.md"
 requires-python = ">=3.10"
