@@ -90,7 +90,8 @@ def main_numbers(table: Table) -> list[Column]:
 
 def group_totals(table: Table, limit_groups: int = 8) -> list[tuple[str, str, list[tuple[str, float, int]]]]:
     """Sum of each main number column by each small category column."""
-    numbers = main_numbers(table)
+    # adding up rates like a 0.15 discount means nothing, so only amounts are grouped
+    numbers = [c for c in main_numbers(table) if c.present and max(abs(v) for v in c.present) > 1.0]
     categories = [
         c for c in table.columns if c.kind in ("category", "bool") and 2 <= len(set(c.present)) <= 15
     ]
