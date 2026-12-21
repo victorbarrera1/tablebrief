@@ -113,7 +113,7 @@ def matches(claim: Claim, actual: float) -> str | None:
     """VERIFIED if the claim is the actual value as rounded in the text, CLOSE within 5%."""
     if actual is None:
         return None
-    step = (10 ** -claim.decimals) * claim.scale
+    step = (10**-claim.decimals) * claim.scale
     if abs(actual - claim.value) <= step / 2 + 1e-9 * max(1.0, abs(actual)):
         return VERIFIED
     # "about 4,800" for 4,827.77: rounding to the claimed significant figures
@@ -172,7 +172,9 @@ def _filters(sentence: str, table: Table) -> list[tuple[Column, str]]:
         values = set(column.present)
         if column.kind == "bool" and _mentions(sentence, column.name) >= 1:
             # "smokers" -> smoker = Yes, "non-smokers" -> smoker = No
-            negative = re.search(rf"\b(non-?|no |not |sin |no )\s*{re.escape(_words(column.name)[0][:4])}", folded)
+            negative = re.search(
+                rf"\b(non-?|no |not |sin |no )\s*{re.escape(_words(column.name)[0][:4])}", folded
+            )
             want = {"no", "n", "false", "0"} if negative else {"yes", "y", "si", "sí", "true", "1"}
             match = next((v for v in values if fold(v) in want), None)
             if match is not None:
@@ -233,8 +235,10 @@ def check_claim(claim: Claim, table: Table) -> Result:
     part = clause(sentence, claim.raw)
     folded = fold(part)
     numbers = [c for c in table.columns if c.kind == "number"]
-    scored = sorted(((max(_mentions(part, c.name), 0.5 * _mentions(sentence, c.name)), c) for c in numbers),
-                    key=lambda x: -x[0])
+    scored = sorted(
+        ((max(_mentions(part, c.name), 0.5 * _mentions(sentence, c.name)), c) for c in numbers),
+        key=lambda x: -x[0],
+    )
     named = [c for score, c in scored if score > 0]
     near = _filters(part, table)
     wide = _filters(sentence, table)
@@ -263,7 +267,9 @@ def check_claim(claim: Claim, table: Table) -> Result:
                 tried.append((label, actual))
                 if claim.percent and op == "count" and table.rows:
                     actual = 100.0 * len(rowset) / table.rows
-                    label = "share of rows" + (" where " + " and ".join(f"{c.name} = {v}" for c, v in filt) if filt else "")
+                    label = "share of rows" + (
+                        " where " + " and ".join(f"{c.name} = {v}" for c, v in filt) if filt else ""
+                    )
                     tried.append((label, actual))
                 verdict = matches(claim, actual)
                 if verdict:
@@ -294,14 +300,21 @@ def check_claim(claim: Claim, table: Table) -> Result:
         if label is not None and (named and ops):
             return Result(claim, WRONG, label, actual, [f"{lbl} = {fmt(a)}" for lbl, a in tried[:3]])
         return Result(claim, UNVERIFIED, candidates=[f"{lbl} = {fmt(a)}" for lbl, a in tried[:3]])
-    broad = attempt(["sum", "mean", "count", "max", "min", "median"] + (["share"] if claim.percent else []),
-                    numbers, filters, rows)
+    broad = attempt(
+        ["sum", "mean", "count", "max", "min", "median"] + (["share"] if claim.percent else []),
+        numbers,
+        filters,
+        rows,
+    )
     if broad and broad.verdict == VERIFIED:
         return broad
     if not filters:
         pass
     else:
-        broad = attempt(["sum", "mean", "count", "max", "min", "median"], numbers, [], list(range(table.rows))) or broad
+        broad = (
+            attempt(["sum", "mean", "count", "max", "min", "median"], numbers, [], list(range(table.rows)))
+            or broad
+        )
         if broad and broad.verdict == VERIFIED:
             broad.verdict = CLOSE  # right number, but for the whole table, not the group the sentence names
             broad.computation += " (whole table, not the group named)"

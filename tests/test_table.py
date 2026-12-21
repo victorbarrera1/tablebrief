@@ -25,7 +25,8 @@ def test_parse_date_day_first_and_iso():
 
 def test_types_and_header():
     rows = [["Region", "Sales", "Date", "Order ID"]] + [
-        [r, f"{i * 10}.5", f"2026-01-{i % 28 + 1:02d}", f"A-{i}"] for i, r in enumerate(["North", "South"] * 15)
+        [r, f"{i * 10}.5", f"2026-01-{i % 28 + 1:02d}", f"A-{i}"]
+        for i, r in enumerate(["North", "South"] * 15)
     ]
     table = from_rows(rows)
     kinds = {c.name: c.kind for c in table.columns}
